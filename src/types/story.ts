@@ -81,6 +81,8 @@ export interface StoryGroupEntry {
 	name: string;
 	/** Where it plays, such as `Before Operation`. */
 	tag: string;
+	/** Which part it is, such as `1/2`, when its record set gives several stories the same title. */
+	part?: string;
 }
 
 /** One episode, event, side story or record set, with its stories. */

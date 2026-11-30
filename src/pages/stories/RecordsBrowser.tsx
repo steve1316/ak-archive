@@ -12,7 +12,7 @@ import { hasIllustration, hasPortrait, illustrationUrl, portraitUrl } from "../.
 import { searchIndex } from "../../lib/data.js";
 import { CHIP_SELECTED_SX, CHIP_UNSELECTED_SX } from "../../lib/layout.js";
 import { storyPath } from "../../lib/routes.js";
-import { groupNameRepeats, loadStoryGroup } from "../../lib/story.js";
+import { groupNameRepeats, loadStoryGroup, storyTitle } from "../../lib/story.js";
 import type { StoryGroup, StoryIndex } from "../../types/story.js";
 import { filterOperators, pickSkinKey, recordOperators } from "./records.js";
 import type { RecordOperator } from "./records.js";
@@ -258,7 +258,7 @@ const RecordDetail = memo(function RecordDetail({ operator, onBack }: RecordDeta
 							) : null}
 							{group.stories.map((story) => (
 								<Box key={story.id} component={Link} to={storyPath(group, story.id)} sx={STORY_SX}>
-									<Typography>{story.name}</Typography>
+									<Typography>{storyTitle(story)}</Typography>
 									<Typography variant="caption" sx={{ border: "1px solid #2a303c", borderRadius: 1, px: 0.75, color: "text.secondary" }}>
 										{story.tag}
 									</Typography>

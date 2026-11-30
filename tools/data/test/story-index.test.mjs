@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { buildStoryIndex, withoutStories } from "../../story/build_index.mjs";
+import { buildStoryIndex, withoutStories, withPartNumbers } from "../../story/build_index.mjs";
 
 /**
  * A story row as `story_review_table` writes it.
@@ -151,5 +151,30 @@ test("a group whose show time is the far-future placeholder takes its real start
 			["act36side", 1741626000],
 			["act40side", 1750000000]
 		]
+	);
+});
+
+test("record stories that share a title are numbered as parts, other titles and other group types are left alone", () => {
+	const part = (id, name) => ({ id, code: null, name, tag: "Interlude" });
+	const record = { id: "story_aglina_set_1", name: "'Package'", type: "record", stories: [part("a", "'Package'"), part("b", "'Package'"), part("c", "Other")] };
+	const numbered = withPartNumbers(record).stories;
+	assert.deepEqual(
+		numbered.map((entry) => entry.part),
+		["1/2", "2/2", undefined]
+	);
+	assert.deepEqual(
+		numbered.map((entry) => entry.name),
+		["'Package'", "'Package'", "Other"],
+		"names stay as upstream wrote them"
+	);
+	assert.equal(record.stories[0].part, undefined, "the input is left unchanged");
+
+	const single = { ...record, stories: [part("a", "'Package'")] };
+	assert.equal(withPartNumbers(single).stories[0].part, undefined);
+
+	const main = { ...record, type: "main", stories: [part("a", "Evil Time"), part("b", "Evil Time")] };
+	assert.deepEqual(
+		withPartNumbers(main).stories.map((entry) => entry.part),
+		[undefined, undefined]
 	);
 });

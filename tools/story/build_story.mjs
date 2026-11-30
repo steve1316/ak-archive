@@ -12,7 +12,7 @@ import path from "node:path";
 import { writeJson } from "../data/lib/json.mjs";
 import { listStoryScripts, loadStoryText, mapLimit } from "../data/lib/storyFiles.mjs";
 import { loadTable } from "../data/lib/upstream.mjs";
-import { buildStoryIndex, withoutStories } from "./build_index.mjs";
+import { buildStoryIndex, withoutStories, withPartNumbers } from "./build_index.mjs";
 import { addAssetRefs, emptyAssetRefs, serializeAssetRefs } from "./keys.mjs";
 import { musicTitles } from "./music_titles.mjs";
 import { parseScript } from "./parse_avg.mjs";
@@ -69,7 +69,7 @@ export async function writeStoryData({ lock, outDir, reviewTable, chapterTable, 
 	);
 	let groups = 0;
 	for (const group of Object.values(final.groups)) {
-		bytes += writeJson(path.join(storyDir, "groups", `${group.id}.json`), group);
+		bytes += writeJson(path.join(storyDir, "groups", `${group.id}.json`), withPartNumbers(group));
 		groups++;
 	}
 	bytes += writeJson(path.join(storyDir, "story-index.json"), final.index);

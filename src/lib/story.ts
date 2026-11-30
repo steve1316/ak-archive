@@ -166,13 +166,13 @@ export function storyAudioUrl(ref: string, presence: StoryPresence): string | nu
 }
 
 /**
- * A story's title with its stage code, such as `0-1 Collapse`.
+ * A story's title with its stage code and part, such as `0-1 Collapse` or `'Package with No Recipient' (Part 1/2)`.
  *
  * @param entry The story.
  * @returns The title.
  */
 export function storyTitle(entry: StoryGroupEntry): string {
-	return `${entry.code ? `${entry.code} ` : ""}${entry.name}`;
+	return `${entry.code ? `${entry.code} ` : ""}${entry.name}${entry.part ? ` (Part ${entry.part})` : ""}`;
 }
 
 /**

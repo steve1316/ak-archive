@@ -185,3 +185,34 @@ export function withoutStories(built, ids, paths) {
 	};
 	return { index, groups, stories: built.stories.filter((entry) => !ids.has(entry.id)), records };
 }
+
+/**
+ * Number the parts of a record set whose stories share one title, such as Angelina's two 'Package with No Recipient' stories, so the list does not
+ * read as a duplicate. Run it on the final groups, after `withoutStories`, so a dropped part never leaves a lone "Part 1/2".
+ *
+ * Only record sets are numbered. A main episode's Before and After Operation stories share a title too, but their tags already tell them apart.
+ * The name itself is left as upstream wrote it, so the site can still tell that a set's stories only repeat the set's own title.
+ *
+ * @param {{type: string, stories: {name: string}[]}} group A built group. It is not modified.
+ * @returns {{type: string, stories: {name: string, part?: string}[]}} The group, with a `part` such as `1/2` on each repeated record title.
+ */
+export function withPartNumbers(group) {
+	if (group.type !== "record") {
+		return group;
+	}
+	const totals = new Map();
+	for (const entry of group.stories) {
+		totals.set(entry.name, (totals.get(entry.name) ?? 0) + 1);
+	}
+	const seen = new Map();
+	const stories = group.stories.map((entry) => {
+		const total = totals.get(entry.name);
+		if (total === 1) {
+			return entry;
+		}
+		const part = (seen.get(entry.name) ?? 0) + 1;
+		seen.set(entry.name, part);
+		return { ...entry, part: `${part}/${total}` };
+	});
+	return { ...group, stories };
+}
