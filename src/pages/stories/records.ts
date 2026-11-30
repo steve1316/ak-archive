@@ -19,7 +19,7 @@ export interface RecordOperator {
 	id: string;
 	/** The display name. */
 	name: string;
-	/** The letter or digit the name is filed under, or `#` when it has none. */
+	/** The letter the name is filed under, or `#` when it starts with a digit or has no letter. */
 	letter: string;
 	/** Star count, 1 to 6, or 0 when the operator is not in the search index. */
 	rarity: number;
@@ -50,18 +50,15 @@ function plain(name: string): string {
 }
 
 /**
- * The letter an operator is filed under: the first letter or digit of their name, uppercased, with accents dropped, so `'Justice Knight'`
- * files under J and 12F under 1.
+ * The letter an operator is filed under: the first letter of their name, uppercased, with accents dropped, so `'Justice Knight'` files under J.
+ * A name that starts with a digit, such as 12F, files under `#` with the names that have no letter.
  *
  * @param name The operator's name.
- * @returns The letter, or `#` for a name with no letter or digit.
+ * @returns The letter, or `#`.
  */
 export function letterOf(name: string): string {
-	return (
-		plain(name)
-			.match(/[\p{L}\p{N}]/u)?.[0]
-			?.toUpperCase() ?? "#"
-	);
+	const first = plain(name).match(/[\p{L}\p{N}]/u)?.[0];
+	return first && /\p{L}/u.test(first) ? first.toUpperCase() : "#";
 }
 
 /**

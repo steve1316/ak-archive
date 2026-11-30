@@ -26,9 +26,9 @@ const RECORDS = [
 	{ operator: "char_nobody", sets: [] }
 ];
 
-test("letterOf files a name under its first letter or digit, skipping quotes and accents", () => {
+test("letterOf files a name under its first letter, skipping quotes and accents, and a name starting with a digit under #", () => {
 	assert.equal(letterOf("'Justice Knight'"), "J");
-	assert.equal(letterOf("12F"), "1");
+	assert.equal(letterOf("12F"), "#");
 	assert.equal(letterOf("Ëyjafjalla"), "E");
 	assert.equal(letterOf("amiya"), "A");
 	assert.equal(letterOf("---"), "#");
@@ -39,7 +39,7 @@ test("recordOperators lists operators with record sets by letter then name, with
 	assert.deepEqual(
 		operators.map((operator) => [operator.name, operator.letter]),
 		[
-			["12F", "1"],
+			["12F", "#"],
 			["Aak", "A"],
 			["Amiya", "A"],
 			["Ëyjafjalla", "E"],
