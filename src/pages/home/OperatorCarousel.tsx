@@ -6,6 +6,8 @@ import type { SxProps, Theme } from "@mui/material";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 
+import { SkinBackdrop } from "archive-kit";
+
 import OperatorArtCard from "../../components/OperatorArtCard.js";
 import RarityStars from "../../components/RarityStars.js";
 import { hasIllustration, illustrationUrl } from "../../lib/assets.js";
@@ -13,7 +15,6 @@ import { searchIndex } from "../../lib/data.js";
 import { illustrationVariants, isBaseVariant } from "../../lib/forms.js";
 import { operatorPath } from "../../lib/routes.js";
 import type { SearchEntry } from "../../types/operator.js";
-import SkinBackdrop from "./SkinBackdrop.js";
 
 // //////////////////////////////////////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////////////////////////////////////
