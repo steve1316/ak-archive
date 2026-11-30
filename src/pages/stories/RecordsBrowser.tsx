@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent, RefObject } from "react";
 
 import { Box, Button, ButtonBase, Chip, TextField, Typography, useMediaQuery } from "@mui/material";
@@ -283,16 +283,20 @@ interface LetterRailProps {
 }
 
 /**
- * The A-Z jump beside the records list. It lights the letter whose heading is pinned at the top of the list, and a click or a drag scrolls to a
- * letter. The last few letters can never scroll to the top, so a letter the reader jumps to stays lit until they scroll by hand. It owns the lit
- * letter so a change repaints only the rail, not the hundreds of rows.
+ * The A-Z jump beside the records list. It lights the letter whose heading is pinned at the top of the list, with one box that slides between
+ * letters. A click glides the list to a letter and a drag jumps straight to each letter passed over. The last few letters can never scroll to
+ * the top, so a letter the reader jumps to stays lit until they scroll by hand. It owns the lit letter so a change repaints only the rail, not
+ * the hundreds of rows.
  *
  * @param props Component props.
  * @returns The rail.
  */
 const LetterRail = memo(function LetterRail({ list, letters, available }: LetterRailProps) {
 	const [current, setCurrent] = useState<string | null>(null);
-	const jumped = useRef<{ letter: string; top: number } | null>(null);
+	const indicator = useRef<HTMLDivElement>(null);
+	const jumped = useRef<{ letter: string; top: number; gliding: boolean } | null>(null);
+	const pressed = useRef<{ letter: string | undefined; dragged: boolean } | null>(null);
+	const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
 	useEffect(() => {
 		const element = list.current;
@@ -301,8 +305,17 @@ const LetterRail = memo(function LetterRail({ list, letters, available }: Letter
 		}
 		// A filter change moves every section, so an earlier jump no longer says where the reader is.
 		jumped.current = null;
+		let settle: ReturnType<typeof setTimeout> | undefined;
 		const onScroll = () => {
-			if (jumped.current && Math.abs(jumped.current.top - element.scrollTop) > 1) {
+			const jump = jumped.current;
+			if (jump?.gliding) {
+				// A glide fires scroll events all the way down. Judge where the list ended up only once they stop.
+				clearTimeout(settle);
+				settle = setTimeout(() => {
+					jump.gliding = false;
+					onScroll();
+				}, 150);
+			} else if (jump && Math.abs(jump.top - element.scrollTop) > 1) {
 				jumped.current = null;
 			}
 			let letter = jumped.current?.letter ?? null;
@@ -319,47 +332,124 @@ const LetterRail = memo(function LetterRail({ list, letters, available }: Letter
 		};
 		onScroll();
 		element.addEventListener("scroll", onScroll, { passive: true });
-		return () => element.removeEventListener("scroll", onScroll);
+		return () => {
+			clearTimeout(settle);
+			element.removeEventListener("scroll", onScroll);
+		};
 	}, [list, available]);
 
-	const jumpTo = (letter: string) => {
+	// The box sits behind the lit letter. The letters spread to the rail's height, so it moves again when the rail resizes.
+	useLayoutEffect(() => {
+		const box = indicator.current;
+		const rail = box?.parentElement;
+		if (!box || !rail || !current) {
+			return;
+		}
+		const place = () => {
+			const button = rail.querySelector<HTMLElement>(`[data-jump="${current}"]`);
+			if (button) {
+				box.style.height = `${button.offsetHeight}px`;
+				box.style.transform = `translateY(${button.offsetTop}px)`;
+			}
+		};
+		place();
+		const observer = new ResizeObserver(place);
+		observer.observe(rail);
+		return () => observer.disconnect();
+	}, [current]);
+
+	/**
+	 * Scroll the list to a letter's section and light that letter.
+	 *
+	 * @param letter The letter.
+	 * @param smooth Whether the list glides there rather than jumping.
+	 */
+	const jumpTo = (letter: string, smooth: boolean) => {
 		const element = list.current;
 		const section = element?.querySelector(`[data-section="${letter}"]`);
 		if (element && section instanceof HTMLElement) {
-			element.scrollTop = section.offsetTop - element.offsetTop;
-			jumped.current = { letter, top: element.scrollTop };
+			// Where the scroll will stop, since the last sections cannot reach the top.
+			const top = Math.min(section.offsetTop - element.offsetTop, element.scrollHeight - element.clientHeight);
+			const gliding = smooth && !reduceMotion && Math.abs(top - element.scrollTop) > 1;
+			jumped.current = { letter, top, gliding };
+			element.scrollTo({ top, behavior: gliding ? "smooth" : "instant" });
 			setCurrent(letter);
 		}
 	};
 
-	// Dragging along the rail scrolls the list to each letter the pointer passes over, like a phone's contact list.
-	const scrubTo = (event: PointerEvent<HTMLElement>) => {
+	/**
+	 * The letter under the pointer, read across the rail's middle so a pointer at its edge still counts.
+	 *
+	 * @param event The pointer event.
+	 * @returns The letter, or undefined between letters.
+	 */
+	const letterAt = (event: PointerEvent<HTMLElement>) => {
 		const bar = event.currentTarget.getBoundingClientRect();
-		const letter = document.elementFromPoint(bar.left + bar.width / 2, event.clientY)?.closest<HTMLElement>("[data-jump]")?.dataset.jump;
-		if (letter) {
-			jumpTo(letter);
-		}
+		return document.elementFromPoint(bar.left + bar.width / 2, event.clientY)?.closest<HTMLElement>("[data-jump]")?.dataset.jump;
 	};
 
+	// The rail captures the pointer, so a click lands on the rail rather than a letter. A press and release glides to the letter pressed. Dragging
+	// to another letter jumps straight to each one passed over, like a phone's contact list, so the list keeps up with the pointer.
 	return (
 		<Box
 			onPointerDown={(event) => {
 				event.currentTarget.setPointerCapture(event.pointerId);
-				scrubTo(event);
+				pressed.current = { letter: letterAt(event), dragged: false };
 			}}
-			onPointerMove={(event) => event.currentTarget.hasPointerCapture(event.pointerId) && scrubTo(event)}
-			sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between", py: 1, width: 26, flex: "none", touchAction: "none", userSelect: "none", cursor: "pointer" }}
+			onPointerMove={(event) => {
+				const press = pressed.current;
+				const letter = event.currentTarget.hasPointerCapture(event.pointerId) ? letterAt(event) : undefined;
+				if (press && letter && letter !== press.letter) {
+					pressed.current = { letter, dragged: true };
+					jumpTo(letter, false);
+				}
+			}}
+			onPointerUp={() => {
+				if (pressed.current?.letter && !pressed.current.dragged) {
+					jumpTo(pressed.current.letter, true);
+				}
+				pressed.current = null;
+			}}
+			onPointerCancel={() => {
+				pressed.current = null;
+			}}
+			sx={{
+				position: "relative",
+				display: "flex",
+				flexDirection: "column",
+				justifyContent: "space-between",
+				py: 1,
+				width: 26,
+				flex: "none",
+				touchAction: "none",
+				userSelect: "none",
+				cursor: "pointer"
+			}}
 		>
+			<Box
+				ref={indicator}
+				sx={{
+					position: "absolute",
+					top: 0,
+					left: 0,
+					right: 0,
+					opacity: current ? 1 : 0,
+					borderRadius: 0.5,
+					background: "rgba(30,155,215,0.35)",
+					transition: reduceMotion ? "none" : "transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1)"
+				}}
+			/>
 			{letters.map((letter) => (
 				<ButtonBase
 					key={letter}
 					data-jump={letter}
 					disabled={!available.has(letter)}
-					onClick={() => jumpTo(letter)}
+					// Only the keyboard reaches here, since the rail captures the pointer.
+					onClick={() => jumpTo(letter, true)}
 					sx={{
 						fontSize: 12,
 						color: current === letter ? "#fff" : "text.secondary",
-						background: current === letter ? "rgba(30,155,215,0.35)" : "transparent",
+						transition: reduceMotion ? "none" : "color 180ms",
 						borderRadius: 0.5,
 						"&.Mui-disabled": { opacity: 0.25 },
 						"&:hover": { color: "#fff" }
