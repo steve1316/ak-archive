@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { PointerEvent, RefObject } from "react";
 
 import { Box, Button, ButtonBase, Chip, TextField, Typography, useMediaQuery } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
@@ -272,6 +272,106 @@ const RecordDetail = memo(function RecordDetail({ operator, onBack }: RecordDeta
 	);
 });
 
+/** Props for LetterRail. */
+interface LetterRailProps {
+	/** The scrolling list, whose children are one `[data-section]` per letter. */
+	list: RefObject<HTMLDivElement | null>;
+	/** Every letter the rail shows, including ones the filters leave empty. */
+	letters: string[];
+	/** The operators the filters leave, by letter. A letter missing here is dimmed. */
+	available: ReadonlyMap<string, RecordOperator[]>;
+}
+
+/**
+ * The A-Z jump beside the records list. It lights the letter whose heading is pinned at the top of the list, and a click or a drag scrolls to a
+ * letter. The last few letters can never scroll to the top, so a letter the reader jumps to stays lit until they scroll by hand. It owns the lit
+ * letter so a change repaints only the rail, not the hundreds of rows.
+ *
+ * @param props Component props.
+ * @returns The rail.
+ */
+const LetterRail = memo(function LetterRail({ list, letters, available }: LetterRailProps) {
+	const [current, setCurrent] = useState<string | null>(null);
+	const jumped = useRef<{ letter: string; top: number } | null>(null);
+
+	useEffect(() => {
+		const element = list.current;
+		if (!element) {
+			return;
+		}
+		// A filter change moves every section, so an earlier jump no longer says where the reader is.
+		jumped.current = null;
+		const onScroll = () => {
+			if (jumped.current && Math.abs(jumped.current.top - element.scrollTop) > 1) {
+				jumped.current = null;
+			}
+			let letter = jumped.current?.letter ?? null;
+			if (!letter) {
+				// The section, not its sticky heading, since a pinned heading reports where it is pinned rather than where it starts.
+				for (const section of element.querySelectorAll<HTMLElement>("[data-section]")) {
+					if (section.offsetTop - element.offsetTop > element.scrollTop + 1) {
+						break;
+					}
+					letter = section.dataset.section ?? null;
+				}
+			}
+			setCurrent(letter);
+		};
+		onScroll();
+		element.addEventListener("scroll", onScroll, { passive: true });
+		return () => element.removeEventListener("scroll", onScroll);
+	}, [list, available]);
+
+	const jumpTo = (letter: string) => {
+		const element = list.current;
+		const section = element?.querySelector(`[data-section="${letter}"]`);
+		if (element && section instanceof HTMLElement) {
+			element.scrollTop = section.offsetTop - element.offsetTop;
+			jumped.current = { letter, top: element.scrollTop };
+			setCurrent(letter);
+		}
+	};
+
+	// Dragging along the rail scrolls the list to each letter the pointer passes over, like a phone's contact list.
+	const scrubTo = (event: PointerEvent<HTMLElement>) => {
+		const bar = event.currentTarget.getBoundingClientRect();
+		const letter = document.elementFromPoint(bar.left + bar.width / 2, event.clientY)?.closest<HTMLElement>("[data-jump]")?.dataset.jump;
+		if (letter) {
+			jumpTo(letter);
+		}
+	};
+
+	return (
+		<Box
+			onPointerDown={(event) => {
+				event.currentTarget.setPointerCapture(event.pointerId);
+				scrubTo(event);
+			}}
+			onPointerMove={(event) => event.currentTarget.hasPointerCapture(event.pointerId) && scrubTo(event)}
+			sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between", py: 1, width: 26, flex: "none", touchAction: "none", userSelect: "none", cursor: "pointer" }}
+		>
+			{letters.map((letter) => (
+				<ButtonBase
+					key={letter}
+					data-jump={letter}
+					disabled={!available.has(letter)}
+					onClick={() => jumpTo(letter)}
+					sx={{
+						fontSize: 12,
+						color: current === letter ? "#fff" : "text.secondary",
+						background: current === letter ? "rgba(30,155,215,0.35)" : "transparent",
+						borderRadius: 0.5,
+						"&.Mui-disabled": { opacity: 0.25 },
+						"&:hover": { color: "#fff" }
+					}}
+				>
+					{letter}
+				</ButtonBase>
+			))}
+		</Box>
+	);
+});
+
 /** Props for RecordsBrowser. */
 interface RecordsBrowserProps {
 	/** The story index, whose record sets list the operators. */
@@ -294,7 +394,6 @@ function RecordsBrowser({ index, selectedGroup, onSelect }: RecordsBrowserProps)
 	const [query, setQuery] = useState("");
 	const [classes, setClasses] = useState<ReadonlySet<string>>(new Set());
 	const [rarities, setRarities] = useState<ReadonlySet<number>>(new Set());
-	const [scrubbing, setScrubbing] = useState<string | null>(null);
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const list = useRef<HTMLDivElement>(null);
 	const narrow = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
@@ -344,23 +443,6 @@ function RecordsBrowser({ index, selectedGroup, onSelect }: RecordsBrowserProps)
 			list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
 		}
 	}, [selectedGroup]);
-
-	const jumpTo = (letter: string) => {
-		const heading = list.current?.querySelector(`[data-letter="${letter}"]`);
-		if (heading instanceof HTMLElement && list.current) {
-			list.current.scrollTop = heading.offsetTop - list.current.offsetTop;
-		}
-	};
-
-	// Dragging along the A-Z jump scrolls the list to each letter the pointer passes over, like a phone's contact list.
-	const scrubTo = (event: PointerEvent<HTMLElement>) => {
-		const bar = event.currentTarget.getBoundingClientRect();
-		const letter = document.elementFromPoint(bar.left + bar.width / 2, event.clientY)?.closest<HTMLElement>("[data-jump]")?.dataset.jump;
-		if (letter && letter !== scrubbing && byLetter.has(letter)) {
-			setScrubbing(letter);
-			jumpTo(letter);
-		}
-	};
 
 	return (
 		<Box sx={BROWSER_SX}>
@@ -414,10 +496,8 @@ function RecordsBrowser({ index, selectedGroup, onSelect }: RecordsBrowserProps)
 					<Box ref={list} sx={NAMES_SX}>
 						{visible.length === 0 ? <Typography sx={{ color: "text.secondary", p: 2 }}>No operator matches.</Typography> : null}
 						{[...byLetter].map(([letter, group]) => (
-							<div key={letter}>
-								<div className="records-letter" data-letter={letter}>
-									{letter}
-								</div>
+							<div key={letter} data-section={letter}>
+								<div className="records-letter">{letter}</div>
 								{group.map((operator) => (
 									<button
 										key={operator.id}
@@ -441,45 +521,7 @@ function RecordsBrowser({ index, selectedGroup, onSelect }: RecordsBrowserProps)
 					</Box>
 					{/* The A-Z jump stands in for the list's scrollbar, which is hidden beside it. It needs more height than a phone's short list has,
 					    so there the search box does its job and the scrollbar stays. */}
-					<Box
-						onPointerDown={(event) => {
-							event.currentTarget.setPointerCapture(event.pointerId);
-							scrubTo(event);
-						}}
-						onPointerMove={(event) => event.currentTarget.hasPointerCapture(event.pointerId) && scrubTo(event)}
-						onPointerUp={() => setScrubbing(null)}
-						onPointerCancel={() => setScrubbing(null)}
-						sx={{
-							display: { xs: "none", md: "flex" },
-							flexDirection: "column",
-							justifyContent: "space-between",
-							py: 1,
-							width: 26,
-							flex: "none",
-							touchAction: "none",
-							userSelect: "none",
-							cursor: "pointer"
-						}}
-					>
-						{allLetters.map((letter) => (
-							<ButtonBase
-								key={letter}
-								data-jump={letter}
-								disabled={!byLetter.has(letter)}
-								onClick={() => jumpTo(letter)}
-								sx={{
-									fontSize: 12,
-									color: scrubbing === letter ? "#fff" : "text.secondary",
-									background: scrubbing === letter ? "rgba(30,155,215,0.35)" : "transparent",
-									borderRadius: 0.5,
-									"&.Mui-disabled": { opacity: 0.25 },
-									"&:hover": { color: "#fff" }
-								}}
-							>
-								{letter}
-							</ButtonBase>
-						))}
-					</Box>
+					{narrow ? null : <LetterRail list={list} letters={allLetters} available={byLetter} />}
 				</Box>
 			</Box>
 			{shown ? <RecordDetail key={shown.id} operator={shown} onBack={narrow ? back : null} /> : <Box sx={{ flex: 1 }} />}
