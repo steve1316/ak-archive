@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 
 import GenericSpineStage, { useRigIndex } from "../../components/SpineStage.js";
-import { StagePlaceholder } from "../../components/AnimationsCard.js";
+import StagePlaceholder from "../../components/StagePlaceholder.js";
 import { enemyRigUrls, enemySpineIndexFile, enemySpineRoot, loadEnemySpineIndexFile } from "../../lib/spine.js";
 
 /** Props for EnemySpineStage. */

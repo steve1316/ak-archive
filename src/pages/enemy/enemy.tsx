@@ -6,7 +6,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 
 import { ArtPlaceholder, ENEMY_CARD_ASPECT, LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
 
-import AnimationsCard from "../../components/AnimationsCard.js";
+import ChibiAnimationsCard from "../../components/ChibiAnimationsCard.js";
 import RecordBlock from "../../components/RecordBlock.js";
 import { enemyIconUrl, hasEnemyIcon } from "../../lib/assets.js";
 import { loadEnemyGroup } from "../../lib/data.js";
@@ -170,7 +170,7 @@ export default function EnemyPage() {
 									<RecordBlock record={recordOf(details)} affiliation={null} trait={details.description} />
 								</Box>
 							</Box>
-							<AnimationsCard key={group.enemy.id} battleOnly renderStage={renderStage} />
+							<ChibiAnimationsCard key={group.enemy.id} battleOnly renderStage={renderStage} />
 						</Box>
 						<Box sx={STATS_ROW_STRETCH_SX}>
 							<EnemyStatsPanel levels={details.levels} level={shownLevel} onLevelChange={setLevel} />

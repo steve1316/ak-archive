@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
-import { AnimationStage } from "archive-kit";
+import { ANIMATION_STAGE_SX, AnimationStage } from "archive-kit";
 import type { StageEntry } from "archive-kit";
 
 import { animationEntries } from "../lib/animations.js";
@@ -20,7 +20,6 @@ import type { RigUrls } from "../spine/player.js";
 import { createSpineRuntime, UNSUPPORTED_MESSAGE } from "../spine/stageRuntime.js";
 import type { SpineSource } from "../spine/stageRuntime.js";
 import type { SpineRig } from "../types/spine.js";
-import { STAGE_SX } from "./AnimationsCard.js";
 
 // //////////////////////////////////////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -132,7 +131,7 @@ export default function SpineStage({ rigKey, rig, urls, indexState, missingMessa
 			notice={notice}
 			label={canvasLabel}
 			renderMessage={renderPlaceholder}
-			sx={STAGE_SX}
+			sx={ANIMATION_STAGE_SX}
 		/>
 	);
 }

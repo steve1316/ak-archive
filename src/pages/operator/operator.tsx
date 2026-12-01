@@ -13,8 +13,8 @@ import { operatorPath, resolveOperatorParam } from "../../lib/routes.js";
 import NotFound404 from "../../not_found_404.js";
 import type { Controls, OperatorFull } from "../../types/operator.js";
 import AbilitiesCard from "./AbilitiesCard.js";
-import AnimationsCard from "../../components/AnimationsCard.js";
-import type { StageRequest } from "../../components/AnimationsCard.js";
+import ChibiAnimationsCard from "../../components/ChibiAnimationsCard.js";
+import type { StageRequest } from "../../components/ChibiAnimationsCard.js";
 import ArtCard from "./ArtCard.js";
 import HandbookSection from "./HandbookSection.js";
 import IdentityBlock from "./IdentityBlock.js";
@@ -198,7 +198,7 @@ export default function Operator() {
 										<RecordBlock record={operator.record} affiliation={affiliationOf(operator)} trait={effect?.trait.base ?? null} traitExtra={effect?.trait.extra ?? null} />
 									</Box>
 								</Box>
-								<AnimationsCard key={operator.id} renderStage={renderStage} />
+								<ChibiAnimationsCard key={operator.id} renderStage={renderStage} />
 							</Box>
 							<Box sx={STATS_ROW_STRETCH_SX}>
 								<StatsPanel operator={operator} stage={effect?.stage ?? null} controls={controls} onChange={handleControlsChange} />

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo } from "react";
 
 import GenericSpineStage, { useRigIndex } from "../../components/SpineStage.js";
-import { StagePlaceholder } from "../../components/AnimationsCard.js";
-import type { RigFacing, RigKind } from "../../components/AnimationsCard.js";
+import type { RigFacing, RigKind } from "../../components/ChibiAnimationsCard.js";
+import StagePlaceholder from "../../components/StagePlaceholder.js";
 import { classIconUrl } from "../../lib/assets.js";
 import { loadSpineIndexFile, spineFormKey, spineIndexFile, spineRigUrls, spineRoot } from "../../lib/spine.js";
 
