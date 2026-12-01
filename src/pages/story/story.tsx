@@ -8,7 +8,7 @@ import { Box, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
-import { LoadError, MOBILE_LANDSCAPE_QUERY, ScrollToTop, fillBelowNavbar, useIsMobile } from "archive-kit";
+import { LoadError, MOBILE_LANDSCAPE_QUERY, ScrollToTop, fillBelowNavbar, useDocumentTitle, useIsMobile } from "archive-kit";
 
 import { storyAt, storyPath } from "../../lib/routes.js";
 import { groupNameRepeats, loadStory, loadStoryGroup, loadStoryPresence, storyTitle } from "../../lib/story.js";
@@ -127,12 +127,8 @@ export default function Story() {
 	}, [groupId, param, pathname, search, navigate, attempt]);
 
 	const title = data ? storyTitle(data.entry) : param;
-	useEffect(() => {
-		if (data) {
-			const group = groupNameRepeats(data.group) ? "" : ` - ${data.group.name}`;
-			document.title = `${title}${group} - Arknights Archive`;
-		}
-	}, [data, title]);
+	const group = data && !groupNameRepeats(data.group) ? ` - ${data.group.name}` : "";
+	useDocumentTitle(data ? `${title}${group} - Arknights Archive` : null);
 
 	return (
 		<Box component="main" sx={mobile && data ? MOBILE_PAGE_SX : PAGE_SX}>

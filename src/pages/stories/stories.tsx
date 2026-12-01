@@ -4,7 +4,7 @@ import { Box, Button, ButtonBase, Typography, useMediaQuery } from "@mui/materia
 import type { SxProps, Theme } from "@mui/material";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
-import { LoadError, ScrollToTop, fillBelowNavbar, isControlTarget } from "archive-kit";
+import { LoadError, ScrollToTop, fillBelowNavbar, isControlTarget, useDocumentTitle } from "archive-kit";
 
 import { storyGroupPath } from "../../lib/routes.js";
 import { loadStoryIndex, loadStoryPresence, storyAssetUrl } from "../../lib/story.js";
@@ -328,9 +328,7 @@ export default function Stories() {
 		return () => window.removeEventListener("keydown", onKey);
 	}, [tab, entries.length, position, select, open]);
 
-	useEffect(() => {
-		document.title = "Stories - Arknights Archive";
-	}, []);
+	useDocumentTitle("Stories - Arknights Archive");
 
 	if (error) {
 		return <LoadError what="the story index" onRetry={() => setAttempt((value) => value + 1)} titleComponent="h1" />;

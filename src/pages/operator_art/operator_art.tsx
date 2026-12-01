@@ -4,9 +4,9 @@ import type { MouseEvent } from "react";
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 
-import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useCloseOnEscape, useZoomPan } from "archive-kit";
+import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBounds, useDocumentTitle, useViewerClose, useZoomPan } from "archive-kit";
 
 import { loadOperator } from "../../lib/data.js";
 import { formsOf, readFormKey, writeFormKey } from "../../lib/forms.js";
@@ -56,7 +56,6 @@ const STAGE_SX: SxProps<Theme> = { flexGrow: 1, position: "relative", overflow: 
  */
 export default function OperatorArt() {
 	const id = resolveOperatorParam(useParams().id);
-	const navigate = useNavigate();
 	const location = useLocation();
 	const [searchParams, setSearchParams] = useSearchParams();
 
@@ -85,9 +84,6 @@ export default function OperatorArt() {
 		}
 	});
 
-	// The query string the viewer opened with. Compared against in `close` so a history pop is only used when nothing has changed since.
-	const initialSearch = useRef(location.search);
-
 	useEffect(() => {
 		if (!id) {
 			setOperator(null);
@@ -112,33 +108,11 @@ export default function OperatorArt() {
 		};
 	}, [id, loadAttempt]);
 
-	// Opened from the operator page's "View full art" button, so closing pops that real history entry instead of pushing a new one on top of it.
-	// Popping only happens when the query string is still what it was at mount, since the form switcher above writes with history replace and a
-	// pop after switching forms would show the operator page's form from when the viewer opened rather than the one last shown here. Any other
-	// close - a form was switched, or the viewer was opened cold from a pasted link - replace-navigates to the operator page with the current
-	// query string instead, so the viewer's own history entry does not linger either.
-	const close = useCallback(() => {
-		if (location.key !== "default" && location.search === initialSearch.current) {
-			void navigate(-1);
-			return;
-		}
-		void navigate(id ? `${operatorPath(id)}${location.search}` : "/operators", { replace: true });
-	}, [location.key, location.search, navigate, id]);
+	// The operator page keeps its form in the same query the form switcher writes, so close lands on it showing the form last viewed here.
+	const close = useViewerClose(id ? `${operatorPath(id)}${location.search}` : "/operators");
 
-	useCloseOnEscape(close);
-
-	// The viewer is the only route that names itself in the tab, so it also has to put the title back. Without the cleanup its own title would
-	// sit there for every page the reader opened afterwards, until a reload.
-	useEffect(() => {
-		if (!operator) {
-			return;
-		}
-		const previous = document.title;
-		document.title = operator.name;
-		return () => {
-			document.title = previous;
-		};
-	}, [operator]);
+	// Named for the operator while open. The hook puts the previous tab title back when the viewer closes.
+	useDocumentTitle(operator?.name);
 
 	const handleRetry = useCallback(() => setLoadAttempt((current) => current + 1), []);
 
