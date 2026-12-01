@@ -59,6 +59,7 @@ export default function ChibiAnimationsCard({ renderStage, battleOnly = false }:
 			{ value: "front", label: "Front" },
 			{ value: "back", label: "Back", disabled: !hasBack }
 		],
+		compact: true,
 		onChange: setChosenFacing
 	};
 	let rows: AnimationsCardRow[] = [];
