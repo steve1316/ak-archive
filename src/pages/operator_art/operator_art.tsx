@@ -134,7 +134,7 @@ export default function OperatorArt() {
 			return;
 		}
 		const previous = document.title;
-		document.title = `${operator.name} - full art`;
+		document.title = operator.name;
 		return () => {
 			document.title = previous;
 		};
