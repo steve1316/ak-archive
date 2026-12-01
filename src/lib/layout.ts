@@ -6,6 +6,7 @@
 
 import { alpha } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
+import { ANIMATIONS_COLUMN_WIDTH } from "archive-kit";
 
 /**
  * Height of the kit's navbar. `ArchiveNavbar` is a fixed AppBar over an empty `Toolbar` spacer, and a `Toolbar` takes MUI's toolbar mixin,
@@ -142,14 +143,13 @@ export const HERO_ART_WIDTH = 200;
 const HERO_PADDING = { xs: 2, md: 3 } as const;
 
 /**
- * A detail page's first row: the hero (`HERO_SX`) and the Animations card, so the operator and enemy pages line up. The Animations card is 330px,
- * widening to gfl's 426px on wide screens where the record has room to spare. Stacked on a narrow screen. A page that needs its own spacing around
- * the row spreads this and adds it.
+ * A detail page's first row: the hero (`HERO_SX`) and the Animations card, so the operator and enemy pages line up. The card's column is the kit's
+ * `ANIMATIONS_COLUMN_WIDTH`, the same as gfl's. Stacked on a narrow screen. A page that needs its own spacing around the row spreads this and adds it.
  */
 export const HERO_ROW_SX = {
 	display: "grid",
 	gap: { xs: 2, md: 2.75 },
-	gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 330px", xl: "minmax(0, 1fr) 426px" },
+	gridTemplateColumns: { xs: "minmax(0, 1fr)", md: `minmax(0, 1fr) ${ANIMATIONS_COLUMN_WIDTH.md}px`, lg: `minmax(0, 1fr) ${ANIMATIONS_COLUMN_WIDTH.lg}px` },
 	// Drops the Animations card by the hero's top padding, so its top edge lines up with the art beside it.
 	"& > :last-child": { mt: { md: HERO_PADDING.md } }
 } as const satisfies SxProps<Theme>;
