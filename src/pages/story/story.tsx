@@ -128,7 +128,7 @@ export default function Story() {
 
 	const title = data ? storyTitle(data.entry) : param;
 	const group = data && !groupNameRepeats(data.group) ? ` - ${data.group.name}` : "";
-	useDocumentTitle(data ? `${title}${group} - Arknights Archive` : null);
+	useDocumentTitle(data ? `${title}${group}` : null);
 
 	return (
 		<Box component="main" sx={mobile && data ? MOBILE_PAGE_SX : PAGE_SX}>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Box, Button, Container, Typography } from "@mui/material";
 
-import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, ScrollToTop, findNameMatch } from "archive-kit";
+import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, ScrollToTop, findNameMatch, useDocumentTitle } from "archive-kit";
 import type { ActiveFilter, SortOption } from "archive-kit";
 
 import { loadOperatorCards } from "../../lib/data.js";
@@ -81,6 +81,7 @@ export default function OperatorIndex() {
 	const [error, setError] = useState(false);
 	// Bumped by the retry button to run the load again. The data store drops a failed file, so a retry really refetches.
 	const [attempt, setAttempt] = useState(0);
+	useDocumentTitle("Operator Index");
 
 	const [rarities, setRarities] = useState<number[]>([]);
 	const [classes, setClasses] = useState<string[]>([]);

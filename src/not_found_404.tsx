@@ -1,4 +1,5 @@
 import { Box, Button, Container, Typography } from "@mui/material";
+import { useDocumentTitle } from "archive-kit";
 import { Link } from "react-router-dom";
 
 /**
@@ -9,6 +10,7 @@ import { Link } from "react-router-dom";
  * @returns The not-found page.
  */
 export default function NotFound404() {
+	useDocumentTitle("404 Not Found");
 	return (
 		<Container component="main" sx={{ py: 8, textAlign: "center" }}>
 			<Typography variant="h1" sx={{ fontSize: "clamp(3rem, 12vw, 6rem)", fontWeight: 700 }}>

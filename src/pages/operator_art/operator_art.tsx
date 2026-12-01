@@ -11,6 +11,7 @@ import { ArtPlaceholder, ArtZoomControls, containArtSx, LoadError, useArtPanBoun
 import { loadOperator } from "../../lib/data.js";
 import { formsOf, readFormKey, writeFormKey } from "../../lib/forms.js";
 import { operatorPath, resolveOperatorParam } from "../../lib/routes.js";
+import { operatorTitle } from "../../lib/titles.js";
 import NotFound404 from "../../not_found_404.js";
 import type { Operator } from "../../types/operator.js";
 
@@ -112,7 +113,7 @@ export default function OperatorArt() {
 	const close = useViewerClose(id ? `${operatorPath(id)}${location.search}` : "/operators");
 
 	// Named for the operator while open. The hook puts the previous tab title back when the viewer closes.
-	useDocumentTitle(operator?.name);
+	useDocumentTitle(operator ? `${operatorTitle(operator)} - Art` : null);
 
 	const handleRetry = useCallback(() => setLoadAttempt((current) => current + 1), []);
 

@@ -4,7 +4,7 @@ import { Box, Paper, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 import { useParams, useSearchParams } from "react-router-dom";
 
-import { ArtPlaceholder, ENEMY_CARD_ASPECT, LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
+import { ArtPlaceholder, ENEMY_CARD_ASPECT, LoadError, PageBackdrop, ScrollToTop, useDocumentTitle } from "archive-kit";
 
 import ChibiAnimationsCard from "../../components/ChibiAnimationsCard.js";
 import RecordBlock from "../../components/RecordBlock.js";
@@ -12,6 +12,7 @@ import { enemyIconUrl, hasEnemyIcon } from "../../lib/assets.js";
 import { loadEnemyGroup } from "../../lib/data.js";
 import { HERO_ART_WIDTH, HERO_ROW_SX, HERO_SX, PAGE_SX, SECTION_HEADING_SX, SECTION_SX, STATS_ROW_STRETCH_SX, STATS_SIDE_COLUMN_SX, TIGHT_RADIUS } from "../../lib/layout.js";
 import { enemyNumber, VARIANT_PARAM, variantFromKey, variantKey } from "../../lib/routes.js";
+import { enemyTitle } from "../../lib/titles.js";
 import NotFound404 from "../../not_found_404.js";
 import type { Enemy, EnemyDetails } from "../../types/enemy.js";
 import type { HandbookRecord } from "../../types/operator.js";
@@ -108,6 +109,7 @@ export default function EnemyPage() {
 	const requested = group ? variantFromKey(group.enemy.id, searchParams.get(VARIANT_PARAM)) : undefined;
 	const variant = group?.enemy.variants.find((entry) => entry.id === requested) ?? group?.enemy.variants[0];
 	const details = variant ? group?.details[variant.id] : undefined;
+	useDocumentTitle(variant && details ? enemyTitle(variant.name, details.level) : null);
 	// A level past the new variant's last falls back to level 0 in this same render, rather than an effect that resets it after paint.
 	const shownLevel = details && level < details.levels.length ? level : 0;
 

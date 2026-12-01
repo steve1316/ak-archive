@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Box, Button, Container, Typography } from "@mui/material";
 
-import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, ScrollToTop, findNameMatch } from "archive-kit";
+import { CardGrid, FilterPanel, IndexSummaryBar, LoadError, ScrollToTop, findNameMatch, useDocumentTitle } from "archive-kit";
 import type { ActiveFilter, SortOption } from "archive-kit";
 
 import { loadAllEnemies } from "../../lib/data.js";
@@ -92,6 +92,7 @@ export default function EnemyIndex() {
 	const [error, setError] = useState(false);
 	// Bumped by the retry button to run the load again.
 	const [attempt, setAttempt] = useState(0);
+	useDocumentTitle("Enemy Index");
 
 	const [levels, setLevels] = useState<string[]>([]);
 	const [races, setRaces] = useState<string[]>([]);

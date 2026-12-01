@@ -4,12 +4,13 @@ import { Box, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 import { useParams, useSearchParams } from "react-router-dom";
 
-import { LoadError, PageBackdrop, ScrollToTop } from "archive-kit";
+import { LoadError, PageBackdrop, ScrollToTop, useDocumentTitle } from "archive-kit";
 
 import { loadOperator, loadOperatorDetails } from "../../lib/data.js";
 import { formsOf, readFormKey, writeFormKey } from "../../lib/forms.js";
 import { applyControlsPatch, applyModule } from "../../lib/modules.js";
 import { operatorPath, resolveOperatorParam } from "../../lib/routes.js";
+import { operatorTitle } from "../../lib/titles.js";
 import NotFound404 from "../../not_found_404.js";
 import type { Controls, OperatorFull } from "../../types/operator.js";
 import AbilitiesCard from "./AbilitiesCard.js";
@@ -88,6 +89,7 @@ export default function Operator() {
 	const formKey = readFormKey(searchParams, forms);
 	const form = forms.find((entry) => entry.key === formKey) ?? null;
 	const effect = useMemo(() => (operator ? applyModule(operator, controls) : null), [operator, controls]);
+	useDocumentTitle(operator ? operatorTitle(operator) : null);
 
 	// Keyed on `id` so navigating between operators re-runs the load and, on success below, resets every control rather than carrying the
 	// previous operator's phase and level onto one that may not reach them.

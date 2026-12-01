@@ -15,6 +15,7 @@ import type { SyntheticEvent } from "react";
 
 import { Alert, Autocomplete, Box, Button, Chip, Container, FormControl, FormControlLabel, InputLabel, MenuItem, Select, Slider, Stack, Switch, TextField, Typography } from "@mui/material";
 import type { SelectChangeEvent } from "@mui/material";
+import { useDocumentTitle } from "archive-kit";
 import { useSearchParams } from "react-router-dom";
 
 import { loadSpineIndex, spineRigUrls, SPINE_DEV_ROOT } from "../../lib/spine.js";
@@ -220,6 +221,7 @@ function PlaybackTimeline({ player, duration, subscribe, onSeek }: PlaybackTimel
  */
 export default function SpineLab() {
 	const [searchParams, setSearchParams] = useSearchParams();
+	useDocumentTitle("Spine Lab");
 
 	// The rig index: operator -> form -> kind -> file basenames. Fetched once and shared with the live card, since it is 500 KB and every
 	// production route must avoid it.

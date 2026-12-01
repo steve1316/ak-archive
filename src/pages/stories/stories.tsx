@@ -328,7 +328,7 @@ export default function Stories() {
 		return () => window.removeEventListener("keydown", onKey);
 	}, [tab, entries.length, position, select, open]);
 
-	useDocumentTitle("Stories - Arknights Archive");
+	useDocumentTitle("Stories");
 
 	if (error) {
 		return <LoadError what="the story index" onRetry={() => setAttempt((value) => value + 1)} titleComponent="h1" />;
