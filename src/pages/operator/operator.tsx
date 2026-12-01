@@ -18,7 +18,7 @@ import type { StageRequest } from "../../components/AnimationsCard.js";
 import ArtCard from "./ArtCard.js";
 import HandbookSection from "./HandbookSection.js";
 import IdentityBlock from "./IdentityBlock.js";
-import { HERO_ROW_SX, NAVBAR_HEIGHT, PAGE_SX, PAGE_TOP_PADDING, STATS_ROW_STRETCH_SX } from "../../lib/layout.js";
+import { HERO_ROW_SX, HERO_SX, NAVBAR_HEIGHT, PAGE_SX, PAGE_TOP_PADDING, STATS_ROW_STRETCH_SX } from "../../lib/layout.js";
 import RecordBlock from "../../components/RecordBlock.js";
 import SpineStage from "./SpineStage.js";
 import StatsPanel from "./StatsPanel.js";
@@ -191,10 +191,12 @@ export default function Operator() {
 						{/* `data-region` marks the fold so its bottom edge can be measured against the viewport when checking the above-the-fold layout. */}
 						<Box sx={FOLD_SX} data-region="fold">
 							<Box sx={HERO_ROW_SX}>
-								<ArtCard name={operator.name} portrait={form?.portrait ?? null} illustration={form?.illustration ?? null} artLink={artLink} />
-								<Box sx={{ minWidth: 0 }}>
-									<IdentityBlock operator={operator} forms={forms} formKey={formKey} onFormChange={handleFormChange} />
-									<RecordBlock record={operator.record} affiliation={affiliationOf(operator)} trait={effect?.trait.base ?? null} traitExtra={effect?.trait.extra ?? null} />
+								<Box sx={HERO_SX}>
+									<ArtCard name={operator.name} portrait={form?.portrait ?? null} illustration={form?.illustration ?? null} artLink={artLink} />
+									<Box sx={{ minWidth: 0 }}>
+										<IdentityBlock operator={operator} forms={forms} formKey={formKey} onFormChange={handleFormChange} />
+										<RecordBlock record={operator.record} affiliation={affiliationOf(operator)} trait={effect?.trait.base ?? null} traitExtra={effect?.trait.extra ?? null} />
+									</Box>
 								</Box>
 								<AnimationsCard key={operator.id} renderStage={renderStage} />
 							</Box>

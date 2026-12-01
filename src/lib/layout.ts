@@ -129,14 +129,38 @@ export const HERO_CHIP_ROW_SX: SxProps<Theme> = { ...HERO_CHIP_WRAP, minWidth: 0
 /** A detail page's top padding, in the theme's spacing units. The operator page's fold subtracts it to size itself to the viewport. */
 export const PAGE_TOP_PADDING = 1.75;
 
-/** A detail page's body: above the fixed backdrop, with the locked design's 14px top and 20px side padding. */
-export const PAGE_SX: SxProps<Theme> = { position: "relative", zIndex: 1, px: { xs: 2, md: 2.5 }, pt: PAGE_TOP_PADDING, pb: 3 };
+/**
+ * A detail page's body: above the fixed backdrop, with a 14px top. Its sides match gfl's doll page, capped at 1800px and centred with 24px padding,
+ * so a 1920 screen keeps a margin and an ultrawide does not stretch the cards into a letterbox.
+ */
+export const PAGE_SX: SxProps<Theme> = { position: "relative", zIndex: 1, maxWidth: 1800, mx: "auto", px: { xs: 2, sm: 3 }, pt: PAGE_TOP_PADDING, pb: 3 };
+
+/** The width of a detail page's art or icon column, the same as gfl's doll portrait. */
+export const HERO_ART_WIDTH = 200;
+
+/** The hero's padding on every side, gfl's doll hero inset. The Animations card drops by the same amount to line up with the art. */
+const HERO_PADDING = { xs: 2, md: 3 } as const;
 
 /**
- * A detail page's first row: a 180px art or icon column, the identity and record beside it, and the 330px Animations card, so the operator and
- * enemy pages line up. Stacked on a narrow screen. A page that needs its own spacing around the row spreads this and adds it.
+ * A detail page's first row: the hero (`HERO_SX`) and the Animations card, so the operator and enemy pages line up. The Animations card is 330px,
+ * widening to gfl's 426px on wide screens where the record has room to spare. Stacked on a narrow screen. A page that needs its own spacing around
+ * the row spreads this and adds it.
  */
-export const HERO_ROW_SX = { display: "grid", gap: { xs: 2, md: 2.75 }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "180px minmax(0, 1fr) 330px" } } as const satisfies SxProps<Theme>;
+export const HERO_ROW_SX = {
+	display: "grid",
+	gap: { xs: 2, md: 2.75 },
+	gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 330px", xl: "minmax(0, 1fr) 426px" },
+	// Drops the Animations card by the hero's top padding, so its top edge lines up with the art beside it.
+	"& > :last-child": { mt: { md: HERO_PADDING.md } }
+} as const satisfies SxProps<Theme>;
+
+/** A detail page's hero: the art or icon beside the identity and record, padded on every side like gfl's doll hero so it sits inset from the cards. */
+export const HERO_SX = {
+	display: "grid",
+	gap: { xs: 2, md: 3 },
+	p: HERO_PADDING,
+	gridTemplateColumns: { xs: "minmax(0, 1fr)", md: `${HERO_ART_WIDTH}px minmax(0, 1fr)` }
+} as const satisfies SxProps<Theme>;
 
 /** A detail page's second row: stats beside the abilities, each at its content height. Pages use it through `STATS_ROW_STRETCH_SX`. */
 export const STATS_ROW_SX: SxProps<Theme> = { display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "360px minmax(0, 1fr)" } };

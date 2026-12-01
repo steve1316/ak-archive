@@ -10,7 +10,7 @@ import AnimationsCard from "../../components/AnimationsCard.js";
 import RecordBlock from "../../components/RecordBlock.js";
 import { enemyIconUrl, hasEnemyIcon } from "../../lib/assets.js";
 import { loadEnemyGroup } from "../../lib/data.js";
-import { HERO_ROW_SX, PAGE_SX, SECTION_HEADING_SX, SECTION_SX, STATS_ROW_STRETCH_SX, STATS_SIDE_COLUMN_SX, TIGHT_RADIUS } from "../../lib/layout.js";
+import { HERO_ART_WIDTH, HERO_ROW_SX, HERO_SX, PAGE_SX, SECTION_HEADING_SX, SECTION_SX, STATS_ROW_STRETCH_SX, STATS_SIDE_COLUMN_SX, TIGHT_RADIUS } from "../../lib/layout.js";
 import { enemyNumber, VARIANT_PARAM, variantFromKey, variantKey } from "../../lib/routes.js";
 import NotFound404 from "../../not_found_404.js";
 import type { Enemy, EnemyDetails } from "../../types/enemy.js";
@@ -20,16 +20,13 @@ import EnemyIdentityBlock from "./EnemyIdentityBlock.js";
 import EnemySpineStage from "./EnemySpineStage.js";
 import EnemyStatsPanel from "./EnemyStatsPanel.js";
 
-/** The icon's width, matching the first track of `HERO_ROW_SX`, which is the operator page's art card. */
-const ICON_WIDTH = 180;
-
 /** Row 1: icon, then identity and record, then Animations. The shared row plus the gap to row 2, which this page has no fold grid to set. */
 const ROW1_SX: SxProps<Theme> = { ...HERO_ROW_SX, mb: 2 };
 
 /** The icon. The game draws it on a transparent canvas, so it sits on a card-coloured square. */
 const ICON_SX: SxProps<Theme> = {
 	display: "block",
-	width: ICON_WIDTH,
+	width: HERO_ART_WIDTH,
 	aspectRatio: ENEMY_CARD_ASPECT,
 	objectFit: "contain",
 	border: 1,
@@ -152,24 +149,26 @@ export default function EnemyPage() {
 				) : group && variant && details ? (
 					<>
 						<Box sx={ROW1_SX}>
-							{hasEnemyIcon(variant.id) ? (
-								<Box component="img" src={enemyIconUrl(variant.id)} alt={variant.name} sx={ICON_SX} />
-							) : (
-								<ArtPlaceholder name={variant.name} aspect={ENEMY_CARD_ASPECT} sx={{ width: ICON_WIDTH }} />
-							)}
-							<Box sx={{ minWidth: 0 }}>
-								<EnemyIdentityBlock
-									name={variant.name}
-									index={variant.index}
-									level={details.level}
-									races={details.races}
-									releaseDate={details.releaseDate}
-									debut={details.debut}
-									variants={group.enemy.variants}
-									variantId={variant.id}
-									onVariantChange={handleVariantChange}
-								/>
-								<RecordBlock record={recordOf(details)} affiliation={null} trait={details.description} />
+							<Box sx={HERO_SX}>
+								{hasEnemyIcon(variant.id) ? (
+									<Box component="img" src={enemyIconUrl(variant.id)} alt={variant.name} sx={ICON_SX} />
+								) : (
+									<ArtPlaceholder name={variant.name} aspect={ENEMY_CARD_ASPECT} sx={{ width: HERO_ART_WIDTH }} />
+								)}
+								<Box sx={{ minWidth: 0 }}>
+									<EnemyIdentityBlock
+										name={variant.name}
+										index={variant.index}
+										level={details.level}
+										races={details.races}
+										releaseDate={details.releaseDate}
+										debut={details.debut}
+										variants={group.enemy.variants}
+										variantId={variant.id}
+										onVariantChange={handleVariantChange}
+									/>
+									<RecordBlock record={recordOf(details)} affiliation={null} trait={details.description} />
+								</Box>
 							</Box>
 							<AnimationsCard key={group.enemy.id} battleOnly renderStage={renderStage} />
 						</Box>
