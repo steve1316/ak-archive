@@ -4,7 +4,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { Box, Paper, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 
-import { SECTION_HEADING_GAP, SECTION_HEADING_SX, SECTION_SX, TIGHT_RADIUS } from "../lib/layout.js";
+import { SECTION_HEADING_SX, SECTION_SX, TIGHT_RADIUS } from "../lib/layout.js";
 import { STRIPE_DARK, STRIPE_LIGHT } from "../theme.js";
 
 /** Which of an operator's two chibi rigs is on the stage. Named after upstream's own split: `build_<id>` is battle, `<id>/Back` is dorm. */
@@ -44,11 +44,14 @@ export const STAGE_SX: SxProps<Theme> = {
 	backgroundSize: "5.66px 5.66px"
 };
 
+/** The gap under each switch, gfl's 8px, a little tighter than the gap under the heading. */
+const SWITCH_GAP = 1;
+
 /** The Battle/Dorm switch. */
-const KIND_SX: SxProps<Theme> = { flex: "none", mb: SECTION_HEADING_GAP };
+const KIND_SX: SxProps<Theme> = { flex: "none", mb: SWITCH_GAP };
 
 /** The Front/Back switch under the Battle tab. */
-const FACING_SX: SxProps<Theme> = { flex: "none", alignSelf: "center", mb: SECTION_HEADING_GAP };
+const FACING_SX: SxProps<Theme> = { flex: "none", alignSelf: "center", mb: SWITCH_GAP };
 
 /** The placeholder's stand-in icon, such as an operator's class icon or an enemy's icon, greyed so it reads as absent rather than as content. */
 const PLACEHOLDER_ICON_SX: SxProps<Theme> = { width: 70, display: "block", mx: "auto", mb: 1.125, opacity: 0.45, filter: "grayscale(1)" };

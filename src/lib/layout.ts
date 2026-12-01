@@ -20,7 +20,7 @@ export const NAVBAR_HEIGHT = 64;
  * overflows by exactly the heading's height - the bug measured during design.
  */
 export const SECTION_SX: SxProps<Theme> = (theme) => ({
-	p: 1.875,
+	p: { xs: 2, md: 2.5 },
 	backgroundColor: alpha(theme.palette.background.paper, 0.72),
 	backdropFilter: "blur(6px)",
 	display: "flex",
@@ -28,8 +28,8 @@ export const SECTION_SX: SxProps<Theme> = (theme) => ({
 	minHeight: 0
 });
 
-/** The gap under a section card's heading, shared with any control row that sits directly beneath one, such as the Animations card's switch. */
-export const SECTION_HEADING_GAP = 1.125;
+/** The gap under a section card's heading, gfl's 12px. */
+export const SECTION_HEADING_GAP = 1.5;
 
 /** A section card's heading. Never grows, so it cannot push the card's flexible child out of the box. */
 export const SECTION_HEADING_SX: SxProps<Theme> = { mb: SECTION_HEADING_GAP, flex: "none" };
