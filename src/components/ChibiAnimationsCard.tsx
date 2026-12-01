@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { AnimationsCard } from "archive-kit";
@@ -43,33 +43,28 @@ export default function ChibiAnimationsCard({ renderStage, battleOnly = false }:
 	// itself gets the raw choice below, so a form switch never loads the front rig first only to abort it for the back rig a moment later.
 	const displayFacing: RigFacing = hasBack ? chosenFacing : "front";
 
-	const rows = useMemo(() => {
-		if (battleOnly) {
-			return [];
-		}
-		const kindRow: AnimationsCardRow<RigKind> = {
-			ariaLabel: "Animation set",
-			value: kind,
-			options: [
-				{ value: "battle", label: "Battle" },
-				{ value: "dorm", label: "Dorm" }
-			],
-			onChange: setKind
-		};
-		if (kind !== "battle") {
-			return [kindRow];
-		}
-		const facingRow: AnimationsCardRow<RigFacing> = {
-			ariaLabel: "Battle chibi facing",
-			value: displayFacing,
-			options: [
-				{ value: "front", label: "Front" },
-				{ value: "back", label: "Back", disabled: !hasBack }
-			],
-			onChange: setChosenFacing
-		};
-		return [kindRow, facingRow];
-	}, [battleOnly, kind, displayFacing, hasBack]);
+	const kindRow: AnimationsCardRow<RigKind> = {
+		ariaLabel: "Animation set",
+		value: kind,
+		options: [
+			{ value: "battle", label: "Battle" },
+			{ value: "dorm", label: "Dorm" }
+		],
+		onChange: setKind
+	};
+	const facingRow: AnimationsCardRow<RigFacing> = {
+		ariaLabel: "Battle chibi facing",
+		value: displayFacing,
+		options: [
+			{ value: "front", label: "Front" },
+			{ value: "back", label: "Back", disabled: !hasBack }
+		],
+		onChange: setChosenFacing
+	};
+	let rows: AnimationsCardRow[] = [];
+	if (!battleOnly) {
+		rows = kind === "battle" ? [kindRow, facingRow] : [kindRow];
+	}
 
 	return <AnimationsCard rows={rows} stage={renderStage({ kind, facing: chosenFacing, onHasBack: setHasBack })} />;
 }
