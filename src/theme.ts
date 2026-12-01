@@ -29,6 +29,12 @@ export const ENEMY_LEVEL_COLOURS: Readonly<Record<string, string>> = {
 /** The amber that shades a trait's secondary area on a range grid, such as the Spreadshooter 160% row. */
 export const TRAIT_AREA_COLOUR = "#e0a33a";
 
+/** The darker shade of the diagonal stripes behind an Animations stage, gfl's own, close to this theme's page colour. */
+export const STRIPE_DARK = "#0d1015";
+
+/** The lighter shade of those stripes, gfl's own, just under this theme's card colour. */
+export const STRIPE_LIGHT = "#14181f";
+
 /** The site's theme. Arknights reads near-black with a high-contrast blue, where GFL is warm grey and amber. */
 export const theme = createArchiveTheme({
 	palette: {

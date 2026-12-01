@@ -5,6 +5,7 @@ import { Box, Paper, ToggleButton, ToggleButtonGroup, Typography } from "@mui/ma
 import type { SxProps, Theme } from "@mui/material";
 
 import { SECTION_HEADING_GAP, SECTION_HEADING_SX, SECTION_SX, TIGHT_RADIUS } from "../lib/layout.js";
+import { STRIPE_DARK, STRIPE_LIGHT } from "../theme.js";
 
 /** Which of an operator's two chibi rigs is on the stage. Named after upstream's own split: `build_<id>` is battle, `<id>/Back` is dorm. */
 export type RigKind = "battle" | "dorm";
@@ -22,6 +23,9 @@ export interface StageRequest {
 	onHasBack: (hasBack: boolean) => void;
 }
 
+/** The stage's diagonal stripes, gfl's 45-degree pattern from its chibi stages, drawn in two dark shades so the chibi stands out. */
+const STAGE_STRIPES = `linear-gradient(45deg, ${STRIPE_DARK} 12.5%, ${STRIPE_LIGHT} 12.5%, ${STRIPE_LIGHT} 50%, ${STRIPE_DARK} 50%, ${STRIPE_DARK} 62.5%, ${STRIPE_LIGHT} 62.5%, ${STRIPE_LIGHT} 100%)`;
+
 /**
  * The stage box, which the stage hands to `AnimationStage`. Takes every pixel the card has left, which is what lets row 1's slack land here instead of in an empty box. The tight radius
  * matches the art card beside it in row 1.
@@ -35,7 +39,9 @@ export const STAGE_SX: SxProps<Theme> = {
 	borderRadius: TIGHT_RADIUS,
 	overflow: "hidden",
 	display: "grid",
-	placeItems: "center"
+	placeItems: "center",
+	backgroundImage: STAGE_STRIPES,
+	backgroundSize: "5.66px 5.66px"
 };
 
 /** The Battle/Dorm switch. */
