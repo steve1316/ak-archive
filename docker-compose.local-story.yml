@@ -6,4 +6,10 @@ services:
       args:
         VITE_STORY_ASSET_BASE_URL: /ak-story/
     volumes:
-      - ${AK_STORY_DIR:?set AK_STORY_DIR in .env to your ak-archive-story folder}:/usr/share/nginx/html/ak-story:ro
+      # Long syntax with `create_host_path: false`, so a mistyped path stops the start instead of mounting a new empty folder.
+      - type: bind
+        source: ${AK_STORY_DIR:?set AK_STORY_DIR in .env to your ak-archive-story folder}
+        target: /usr/share/nginx/html/ak-story
+        read_only: true
+        bind:
+          create_host_path: false
