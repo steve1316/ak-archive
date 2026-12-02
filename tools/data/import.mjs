@@ -106,10 +106,9 @@ function writeEnemies(handbook, database, dates) {
 	}
 
 	// Every variant is searchable by its own name. A variant carries its group's id so the result opens the group's page with it selected.
+	// The head variant leaves `group` undefined, which JSON drops.
 	const searchIndex = groups.flatMap(({ record }) =>
-		record.variants.map((variant) =>
-			variant.id === record.id ? { id: variant.id, name: variant.name, index: variant.index } : { id: variant.id, name: variant.name, index: variant.index, group: record.id }
-		)
+		record.variants.map((variant) => ({ id: variant.id, name: variant.name, index: variant.index, group: variant.id === record.id ? undefined : record.id }))
 	);
 	const indexBytes = writeJson(path.join(OUT_DIR, "enemy-search-index.json"), searchIndex);
 	console.log(`  ${"enemy-search-index".padEnd(24)} ${String(searchIndex.length).padStart(3)} entries    ${(indexBytes / 1024).toFixed(0).padStart(5)} KB`);
