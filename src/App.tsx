@@ -73,7 +73,7 @@ const NAV_ITEMS: readonly NavItem[] = [
  * Operator search options, built from the search index, which is 31 KB and already in the bundle. The navbar renders on every route, so this
  * must never touch a shard.
  */
-const OPERATOR_OPTIONS: SearchOption[] = searchIndex.map((entry) => ({ path: operatorPath(entry.id), name: entry.name, keys: [normaliseName(entry.name)] }));
+const OPERATOR_OPTIONS: SearchOption[] = searchIndex.map((entry) => ({ path: operatorPath(entry.id), name: entry.name, keys: [normaliseName(entry.name)], detail: entry.profession }));
 
 /** How long to wait before prefetching on a browser with no `requestIdleCallback`, such as Safari. */
 const PREFETCH_FALLBACK_MS = 2000;
@@ -105,7 +105,10 @@ export default function App() {
 			return;
 		}
 		loadEnemySearchIndex().then(
-			(entries) => setEnemyOptions(entries.map((entry) => ({ path: enemyPath(entry.group ?? entry.id, entry.id), name: entry.name, keys: [normaliseName(entry.name)], tag: "Enemy" }))),
+			(entries) =>
+				setEnemyOptions(
+					entries.map((entry) => ({ path: enemyPath(entry.group ?? entry.id, entry.id), name: entry.name, keys: [normaliseName(entry.name)], detail: entry.index, tag: "Enemy" }))
+				),
 			() => undefined
 		);
 	}, [enemiesLoaded]);

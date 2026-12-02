@@ -121,6 +121,8 @@ export interface EnemySearchEntry {
 	id: string;
 	/** The variant's display name. */
 	name: string;
+	/** The handbook index the game prints, such as `PB1`. Tells same-name enemies apart in search. */
+	index: string;
 	/** The group's head id, present only when this entry is not the head itself. */
 	group?: string;
 }
