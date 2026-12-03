@@ -1,7 +1,7 @@
 {
 	"repo": "ArknightsAssets/ArknightsGamedata",
 	"server": "en",
-	"sha": "b9521921316b3796a4c5a3ea62a41dcb91967b37",
+	"sha": "355fef0592b6e2ff48eb8022a695e12fd91eaab1",
 	"levelFallback": {
 		"repo": "Kengxxiao/ArknightsGameData",
 		"server": "zh_CN",
