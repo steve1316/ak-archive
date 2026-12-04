@@ -43,7 +43,7 @@ const NATURAL_DESCENDING: Record<SortKey, boolean> = { handbook: false, name: fa
  * @returns A sorted copy, or `enemies` itself when it is already in the asked order.
  */
 function sortEnemies(enemies: Enemy[], key: SortKey, descending: boolean): Enemy[] {
-	// `enemies.json` is written in handbook order and filtering keeps it, so the default sort has nothing to do.
+	// `enemies.json` is written in handbook order and filtering keeps it, so handbook order ascending has nothing to do.
 	if (key === "handbook" && !descending) {
 		return enemies;
 	}
@@ -101,8 +101,8 @@ export default function EnemyIndex() {
 	const [motions, setMotions] = useState<string[]>([]);
 	const [years, setYears] = useState<string[]>([]);
 	const [query, setQuery] = useState("");
-	const [sortKey, setSortKey] = useState<SortKey>("handbook");
-	const [sortDescending, setSortDescending] = useState(NATURAL_DESCENDING.handbook);
+	const [sortKey, setSortKey] = useState<SortKey>("release");
+	const [sortDescending, setSortDescending] = useState(NATURAL_DESCENDING.release);
 
 	useEffect(() => {
 		let active = true;

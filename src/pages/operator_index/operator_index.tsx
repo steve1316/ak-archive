@@ -91,8 +91,8 @@ export default function OperatorIndex() {
 	const [tags, setTags] = useState<string[]>([]);
 	const [years, setYears] = useState<string[]>([]);
 	const [query, setQuery] = useState("");
-	const [sortKey, setSortKey] = useState<SortKey>("rarity");
-	const [sortDescending, setSortDescending] = useState(NATURAL_DESCENDING.rarity);
+	const [sortKey, setSortKey] = useState<SortKey>("release");
+	const [sortDescending, setSortDescending] = useState(NATURAL_DESCENDING.release);
 
 	// The index genuinely draws every operator, so it loads every card, from the one small card file rather than the eight class shards.
 	useEffect(() => {
