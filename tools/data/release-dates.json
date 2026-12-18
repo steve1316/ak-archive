@@ -1,7 +1,7 @@
 {
-	"wikiFetchedAt": "2026-12-11",
-	"gameDataSha": "16e16b9a499d887da24b0d0a3d660d199fa73d66",
-	"levelFallbackSha": "9aeb1e8b025ba6719a299dd915161b92a989af3e",
+	"wikiFetchedAt": "2026-12-18",
+	"gameDataSha": "fe3f9e89b5d2372f200cad8cb3b5b84568eb8273",
+	"levelFallbackSha": "c9e02612fd2129653135c27b6e4409440caf14cf",
 	"operators": {
 		"char_002_amiya": "2020-01-16",
 		"char_003_kalts": "2021-10-21",
@@ -366,7 +366,9 @@
 		"char_4226_veen": "2026-10-14",
 		"char_4227_gallus": "2026-10-14",
 		"char_4228_closur": "2026-10-14",
+		"char_4229_aphris": "2026-12-17",
 		"char_422_aurora": "2022-06-30",
+		"char_4234_pedro": "2026-12-17",
 		"char_423_blemsh": "2021-04-08",
 		"char_426_billro": "2021-12-09",
 		"char_427_vigil": "2023-05-23",
