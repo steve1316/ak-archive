@@ -27,6 +27,12 @@ import StatsPanel from "./StatsPanel.js";
 /** Controls held before any operator has loaded. Never rendered, since the grid does not appear until the operator is set. */
 const INITIAL_CONTROLS: Controls = { phase: 0, level: 1, trust: true, potential: 1, module: null, moduleStage: 3 };
 
+/** Where the wide backdrop crop sits on the square illustration. 20% down keeps the face in frame while the crop trims the empty top. */
+const ILLUSTRATION_BACKDROP_ANCHOR = "50% 20%";
+
+/** Blur for the sharp 2048px illustration. The default 9px suits the small portrait and would smear this. */
+const ILLUSTRATION_BACKDROP_BLUR_PX = 2.5;
+
 /**
  * Everything above the fold. From `md` up it is at least one screen tall, and the first row takes whatever the second leaves, so slack goes to
  * the Animations stage rather than hollowing out a card. `1fr` is `minmax(auto, 1fr)`, so a row can grow but never shrink below its content.
@@ -182,8 +188,12 @@ export default function Operator() {
 
 	return (
 		<Box component="main">
-			{/* The portrait, not the illustration: under this much blur they look alike, and the portrait is already loaded for the art card. */}
-			<PageBackdrop artUrl={form?.portrait ?? form?.illustration} />
+			{/* The full illustration, since the 180x360 portrait smears when stretched across a wide screen. An operator with no illustration falls back to the portrait and its heavier blur. */}
+			<PageBackdrop
+				artUrl={form?.illustration ?? form?.portrait ?? undefined}
+				anchor={form?.illustration ? ILLUSTRATION_BACKDROP_ANCHOR : undefined}
+				blur={form?.illustration ? ILLUSTRATION_BACKDROP_BLUR_PX : undefined}
+			/>
 			<ScrollToTop />
 			<Box sx={PAGE_SX}>
 				{error ? (
