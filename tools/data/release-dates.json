@@ -1,7 +1,7 @@
 {
-	"wikiFetchedAt": "2026-12-18",
-	"gameDataSha": "fe3f9e89b5d2372f200cad8cb3b5b84568eb8273",
-	"levelFallbackSha": "c9e02612fd2129653135c27b6e4409440caf14cf",
+	"wikiFetchedAt": "2026-12-23",
+	"gameDataSha": "405c0ef0c7a5c66a01a8f232ccdd90da73f1aa25",
+	"levelFallbackSha": "947d8064edd40d0b0174d6cb87525d5153944d84",
 	"operators": {
 		"char_002_amiya": "2020-01-16",
 		"char_003_kalts": "2021-10-21",
